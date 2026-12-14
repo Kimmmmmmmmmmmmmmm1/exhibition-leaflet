@@ -26,7 +26,7 @@ export default function ObjectListView({ onNavigate, onOpenDetail }) {
         <button
           type="button"
           onClick={() => onNavigate('floorplan')}
-          className="text-[11px] font-bold px-3 py-1.5 bg-lightgray text-midnightblue hover:bg-midnightblue hover:text-purewhite transition-colors cursor-pointer"
+          className="text-[11px] font-bold min-h-[44px] px-3 py-1.5 bg-lightgray text-midnightblue hover:bg-midnightblue hover:text-purewhite transition-colors cursor-pointer"
         >
           전시장 도면
         </button>
@@ -39,7 +39,7 @@ export default function ObjectListView({ onNavigate, onOpenDetail }) {
             key={f.id}
             type="button"
             onClick={() => setFilter(f.id)}
-            className={`py-2.5 transition-colors cursor-pointer ${
+            className={`min-h-[44px] py-2.5 transition-colors cursor-pointer ${
               filter === f.id
                 ? 'bg-midnightblue text-purewhite'
                 : 'bg-lightgray text-deepnavy'
@@ -69,6 +69,7 @@ export default function ObjectListView({ onNavigate, onOpenDetail }) {
                 fallback={work.fallback}
                 alt={work.shortTitle}
                 placeholderLabel={`0${work.id}. ${work.shortTitle}`}
+                lazy
                 className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
               />
             </div>

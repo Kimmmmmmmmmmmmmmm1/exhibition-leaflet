@@ -1,4 +1,5 @@
 import { artworks, sectionContents } from '../data/exhibitionData';
+import ArtworkImage from './ArtworkImage';
 
 export default function StructureView({ activeTab, onSelectTab, onOpenDetail }) {
   const content = sectionContents[activeTab] || sectionContents[0];
@@ -27,7 +28,7 @@ export default function StructureView({ activeTab, onSelectTab, onOpenDetail }) 
                 key={sec.id}
                 type="button"
                 onClick={() => onSelectTab(sec.id)}
-                className={`py-2.5 px-1.5 text-[11px] font-bold truncate transition-colors cursor-pointer ${
+                className={`min-h-[44px] py-2.5 px-1.5 text-[11px] font-bold truncate transition-colors cursor-pointer ${
                   activeTab === sec.id
                     ? 'bg-midnightblue text-purewhite'
                     : 'bg-lightgray text-deepnavy'
@@ -43,7 +44,7 @@ export default function StructureView({ activeTab, onSelectTab, onOpenDetail }) 
                 key={sec.id}
                 type="button"
                 onClick={() => onSelectTab(sec.id)}
-                className={`py-2.5 px-2 text-[11px] font-bold truncate transition-colors cursor-pointer ${
+                className={`min-h-[44px] py-2.5 px-2 text-[11px] font-bold truncate transition-colors cursor-pointer ${
                   activeTab === sec.id
                     ? 'bg-midnightblue text-purewhite'
                     : 'bg-lightgray text-deepnavy'
@@ -69,10 +70,22 @@ export default function StructureView({ activeTab, onSelectTab, onOpenDetail }) 
                     key={id}
                     type="button"
                     onClick={() => onOpenDetail(id)}
-                    className="py-2.5 px-2 bg-lightgray hover:bg-midnightblue hover:text-purewhite transition-colors text-center cursor-pointer"
+                    className="group py-2.5 px-2 bg-lightgray hover:bg-midnightblue hover:text-purewhite transition-colors text-center cursor-pointer flex flex-col items-center"
                   >
                     <div className="text-xs font-extrabold">{id}</div>
-                    <div className="text-[10px] opacity-75 truncate">
+                    {work && (
+                      <div className="w-full aspect-square bg-purewhite/75 p-1 overflow-hidden my-1.5 flex items-center justify-center">
+                        <ArtworkImage
+                          src={work.image}
+                          fallback={work.fallback}
+                          alt={work.shortTitle}
+                          placeholderLabel={`0${work.id}. ${work.shortTitle}`}
+                          lazy
+                          className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
+                        />
+                      </div>
+                    )}
+                    <div className="w-full text-[10px] opacity-75 truncate">
                       {work ? work.shortTitle : ''}
                     </div>
                   </button>

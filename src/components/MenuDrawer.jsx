@@ -1,9 +1,22 @@
+import { useEffect } from 'react';
+
 export default function MenuDrawer({ isOpen, onClose, onNavigate, onSelectSection }) {
+  useEffect(() => {
+    if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isOpen]);
+
   const handleNav = (view, sectionTab = null) => {
     if (sectionTab !== null) {
       onSelectSection(sectionTab);
+      onNavigate(view, sectionTab);
+    } else {
+      onNavigate(view);
     }
-    onNavigate(view);
     onClose();
   };
 
@@ -27,10 +40,10 @@ export default function MenuDrawer({ isOpen, onClose, onNavigate, onSelectSectio
         isOpen ? 'open' : ''
       }`}
     >
-      <div className="menu-drawer-panel w-[290px] max-w-[85vw] h-full bg-purewhite p-6 flex flex-col justify-between">
+      <div className="menu-drawer-panel w-[290px] max-w-[85vw] h-full bg-purewhite p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] flex flex-col justify-between overflow-y-auto">
         <div>
           <div
-            className="flex items-center justify-between pb-4 mb-5 bg-lightgray px-3 py-2.5 drawer-item"
+            className="flex items-center justify-between pb-4 mb-5 bg-lightgray px-3 py-1.5 drawer-item"
             style={{ animationDelay: '0.05s' }}
           >
             <span className="text-xs font-extrabold tracking-wider text-midnightblue">
@@ -38,8 +51,9 @@ export default function MenuDrawer({ isOpen, onClose, onNavigate, onSelectSectio
             </span>
             <button
               type="button"
+              aria-label="메뉴 닫기"
               onClick={onClose}
-              className="text-sm font-bold text-deepnavy px-1 cursor-pointer"
+              className="text-sm font-bold text-deepnavy min-w-[44px] min-h-[44px] -mr-2 flex items-center justify-center cursor-pointer"
             >
               ✕
             </button>
@@ -52,7 +66,7 @@ export default function MenuDrawer({ isOpen, onClose, onNavigate, onSelectSectio
                 type="button"
                 onClick={item.action}
                 style={{ animationDelay: item.delay }}
-                className="drawer-item w-full text-left py-3 px-3.5 bg-lightgray hover:bg-midnightblue hover:text-purewhite transition-colors cursor-pointer"
+                className="drawer-item w-full text-left min-h-[44px] py-3 px-3.5 bg-lightgray hover:bg-midnightblue hover:text-purewhite transition-colors cursor-pointer flex items-center"
               >
                 {item.label}
               </button>
