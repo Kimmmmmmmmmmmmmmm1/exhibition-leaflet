@@ -1,8 +1,37 @@
+import { useEffect, useState } from 'react';
 import { artworks, sectionContents } from '../data/exhibitionData';
 import ArtworkImage from './ArtworkImage';
 
 export default function StructureView({ activeTab, onSelectTab, onOpenDetail }) {
   const content = sectionContents[activeTab] || sectionContents[0];
+  const [modalWorkId, setModalWorkId] = useState(null);
+
+  const modalWork =
+    modalWorkId !== null ? artworks.find((item) => item.id === modalWorkId) : null;
+
+  useEffect(() => {
+    if (!modalWork) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [modalWork]);
+
+  const workIds = content.workIds || [];
+  const currentModalIdx = modalWork ? workIds.indexOf(modalWork.id) : -1;
+
+  const handleModalPrev = () => {
+    if (workIds.length <= 1 || currentModalIdx === -1) return;
+    const prevIdx = (currentModalIdx - 1 + workIds.length) % workIds.length;
+    setModalWorkId(workIds[prevIdx]);
+  };
+
+  const handleModalNext = () => {
+    if (workIds.length <= 1 || currentModalIdx === -1) return;
+    const nextIdx = (currentModalIdx + 1) % workIds.length;
+    setModalWorkId(workIds[nextIdx]);
+  };
 
   return (
     <section className="flex-1 flex flex-col bg-purewhite px-5 py-5">
@@ -69,7 +98,7 @@ export default function StructureView({ activeTab, onSelectTab, onOpenDetail }) 
                   <button
                     key={id}
                     type="button"
-                    onClick={() => onOpenDetail(id)}
+                    onClick={() => setModalWorkId(id)}
                     className="group py-2.5 px-2 bg-lightgray hover:bg-midnightblue hover:text-purewhite transition-colors text-center cursor-pointer flex flex-col items-center"
                   >
                     <div className="text-xs font-extrabold">{id}</div>
@@ -148,6 +177,105 @@ export default function StructureView({ activeTab, onSelectTab, onOpenDetail }) 
           </p>
         )}
       </div>
+
+      {/* 전시품 바로가기 모달 */}
+      {modalWork && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setModalWorkId(null)}
+          className="fixed inset-0 z-50 bg-deepnavy/60 flex items-end sm:items-center justify-center p-0 sm:p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-[430px] max-h-[88vh] bg-purewhite flex flex-col overflow-hidden"
+          >
+            <div className="flex items-center justify-between px-5 py-2 border-b border-lightgray bg-purewhite">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="px-2 py-1 bg-midnightblue text-purewhite text-xs font-extrabold shrink-0">
+                  {modalWork.id}
+                </span>
+                <span className="text-xs font-bold text-midnightblue truncate">
+                  {modalWork.shortTitle}
+                </span>
+              </div>
+              <button
+                type="button"
+                aria-label="모달 닫기"
+                onClick={() => setModalWorkId(null)}
+                className="min-w-[44px] min-h-[44px] -mr-2 flex items-center justify-center text-sm font-bold text-deepnavy cursor-pointer shrink-0"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="overflow-y-auto px-5 py-4 space-y-4">
+              <h3 className="text-[17px] font-extrabold text-midnightblue">
+                {modalWork.artist}, {modalWork.title}
+              </h3>
+
+              <div className="bg-lightgray p-3 flex items-center justify-center min-h-[200px]">
+                <ArtworkImage
+                  src={modalWork.image}
+                  fallback={modalWork.fallback}
+                  alt={`${modalWork.artist} ${modalWork.title}`}
+                  placeholderLabel={`0${modalWork.id}. ${modalWork.shortTitle}`}
+                  className="w-full max-h-[260px] object-contain mx-auto block"
+                />
+              </div>
+
+              <ul className="text-xs text-deepnavy/80 space-y-1.5 bg-lightgray/65 p-3.5">
+                <li>
+                  <span className="font-bold text-midnightblue">작가</span> · {modalWork.artist}
+                </li>
+                <li>
+                  <span className="font-bold text-midnightblue">재료</span> · {modalWork.material}
+                </li>
+                <li>
+                  <span className="font-bold text-midnightblue">크기</span> · {modalWork.size}
+                </li>
+                <li>
+                  <span className="font-bold text-midnightblue">연도 및 위치</span> · {modalWork.year} / {modalWork.location}
+                </li>
+              </ul>
+
+              <p className="text-[13.5px] leading-[1.82] text-deepnavy pb-1">
+                {modalWork.desc}
+              </p>
+            </div>
+
+            <div className="px-5 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] border-t border-lightgray bg-purewhite grid grid-cols-3 gap-1.5">
+              <button
+                type="button"
+                onClick={handleModalPrev}
+                disabled={workIds.length <= 1}
+                className="min-h-[44px] bg-lightgray text-xs font-bold text-deepnavy hover:bg-midnightblue hover:text-purewhite transition-colors cursor-pointer disabled:opacity-40"
+              >
+                ‹ 이전
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const id = modalWork.id;
+                  setModalWorkId(null);
+                  onOpenDetail(id);
+                }}
+                className="min-h-[44px] bg-lightgray text-xs font-bold text-midnightblue hover:bg-midnightblue hover:text-purewhite transition-colors cursor-pointer"
+              >
+                전체 페이지
+              </button>
+              <button
+                type="button"
+                onClick={handleModalNext}
+                disabled={workIds.length <= 1}
+                className="min-h-[44px] bg-midnightblue text-xs font-bold text-purewhite hover:bg-deepnavy transition-colors cursor-pointer disabled:opacity-40"
+              >
+                다음 ›
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
